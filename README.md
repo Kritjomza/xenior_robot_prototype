@@ -28,6 +28,12 @@ npm run dev
 
 Open [the web app](http://127.0.0.1:5173). The Vite proxy sends `/api` HTTP and WebSocket traffic to the API on port 8001. `API_PROXY_TARGET` can override the development proxy target. The browser always uses its own origin, including `wss` when served over HTTPS. Run the API with **one worker**, without multiple replicas; the single robot lock and state are in memory.
 
+## Raspberry Pi monitoring
+
+Set `DELTA_PI_DEVICE_TOKEN` in the backend environment and use the same token on the Pi. `DELTA_PI_DEVICE_ID` defaults to `deltax-01`. Sign in to DeltaX, choose **Real robot**, and click **Connect** to monitor that device. Follow the [Raspberry Pi client setup guide](docs/raspberry-pi-client.md) to install, run, and verify the client. See the [Web-to-Pi protocol](docs/web-to-pi-protocol.md) for message formats and timing. Pi monitoring also uses in-memory state on the single API worker.
+
+## Simulator
+
 The editor starts with [the pick-and-place example](protocol/examples/pick-and-place.json). Click **Validate**, then **Run**. The 9-command program grips at X=100, transfers to X=-100, releases, and returns home. Two one-second waits make live updates visible. **Stop** cancels an active wait/run and preserves the last pose, speed and grip. **Reset** also cancels an active run, then restores the mock defaults without changing the editor text.
 
 ## Projects and versions

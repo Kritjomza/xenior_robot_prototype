@@ -7,6 +7,7 @@ import { useRobotState } from "./useRobotState";
 import { ControlPanel } from "./workspace/ControlPanel";
 import { TelemetryLog } from "./workspace/TelemetryLog";
 import { DigitalTwin } from "./workspace/DigitalTwin";
+import { PiMonitor } from "./workspace/PiMonitor";
 import { MonacoPanel } from "./editors/MonacoPanel";
 
 import { supabase } from "./auth/supabase";
@@ -323,19 +324,19 @@ export function WorkspaceApp({
               <button aria-pressed={workspaceMode === "simulation"} onClick={() => setWorkspaceMode("simulation")}>Simulator</button>
               <button aria-pressed={workspaceMode === "real"} onClick={() => setWorkspaceMode("real")}>Real robot</button>
             </div>
-            <span
+            {!realModeUnavailable && <span
               className={`dx-status ${live && state?.connected ? "is-live" : ""}`}
               role="status"
             >
               <span className="sr-only">{live && state?.connected ? "Live connection" : ""}</span>
-              {realModeUnavailable ? "Hardware connection not configured" : live && state?.connected
+              {live && state?.connected
                 ? "Simulator connected"
                 : live && state && !state.connected
                   ? "Simulator unavailable"
                 : connection === "connecting"
                   ? "Connecting"
                   : "Disconnected · retrying"}
-            </span>
+            </span>}
             <button
               className={`lock-button ${locked ? "is-locked" : "is-unlocked"}`}
               aria-label={locked ? "LOCKED" : "UNLOCKED"}
@@ -483,7 +484,7 @@ export function WorkspaceApp({
 
             <div className="rail-footer">
               <div className="rail-footer-badge"><UiIcon name="lab" size={14} /> Student lab</div>
-              <div className="rail-footer-version">{workspaceMode === "simulation" ? "Simulation mode · No hardware commands" : "Real robot connection not configured"}</div>
+              <div className="rail-footer-version">{workspaceMode === "simulation" ? "Simulation mode · No hardware commands" : "Real robot monitoring"}</div>
             </div>
           </nav>
 
@@ -496,18 +497,18 @@ export function WorkspaceApp({
                         : "Robot workspace"}
                 </h1>
                 <p className="page-description">
-                  {tab === "Projects" ? "Working programs and named versions, in one place." : "Program, move and inspect the simulated robot."}
+                  {tab === "Projects" ? "Working programs and named versions, in one place." : realModeUnavailable ? "Monitor the Raspberry Pi connection." : "Program, move and inspect the simulated robot."}
                 </p>
               </div>
-              <span className="simulation-pill">{workspaceMode === "simulation" ? "Simulation mode" : "Real robot · Not connected"}</span>
+              {!realModeUnavailable && <span className="simulation-pill">Simulation mode</span>}
             </div>
 
+            {realModeUnavailable && <PiMonitor />}
             {tab === "Projects" ? (
               <ProjectHistory userId={userId} projectId={projectId} onError={reportError} onRestore={openProject} onDeleted={projectDeleted} onRenamed={projectRenamed} onNew={() => setProjectDialog("new")} />
             ) : (
               <div className={`dx-grid ${showTwin ? "has-twin" : "no-twin"}`} style={showTwin ? { gridTemplateColumns: `minmax(0, ${editorWidth}fr) 20px minmax(0, ${100-editorWidth}fr)` } : undefined}>
                 {/* Left Panel: Editor Area */}
-                {realModeUnavailable && <div className="hardware-placeholder" role="status"><strong>Real robot mode</strong><span>Hardware communication is not configured yet. No motion commands will be sent.</span></div>}
                 <section className={`work-surface editor-surface ${realModeUnavailable ? "is-hardware-preview" : ""}`}>
                   <div className="action-strip" aria-label="Program actions">
                     <div
@@ -526,7 +527,7 @@ export function WorkspaceApp({
                         className="primary btn-run"
                         aria-label="Run"
                         disabled={
-                          !!pending || switchingEditor || (editorView === "blockly" && blockError) ||
+                          realModeUnavailable || !!pending || switchingEditor || (editorView === "blockly" && blockError) ||
                           running ||
                           !live ||
                           !state?.connected ||
@@ -542,7 +543,7 @@ export function WorkspaceApp({
                         </span>
                         <span>Run simulation</span>
                       </button>
-                      <button className="btn-reset" disabled={pending === "Reset" || locked} onClick={() => void perform("Reset")}>Reset</button>
+                      <button className="btn-reset" disabled={realModeUnavailable || pending === "Reset" || locked} onClick={() => void perform("Reset")}>Reset</button>
                     </div>
                     <div
                       className="action-group action-group--save"

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080">
+<defs>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#12334a" flood-opacity=".12"/></filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#55758a"/></marker>
+  <style>
+    .title{font:700 34px 'Segoe UI',Arial,sans-serif;fill:#102c3b}.subtitle{font:16px 'Segoe UI',Arial,sans-serif;fill:#567080}
+    .card{fill:#fff;stroke:#cbd9e1;stroke-width:2;rx:16;filter:url(#shadow)}.head{fill:#eaf5f7}.head2{fill:#edf0ff}.head3{fill:#f1edff}.head4{fill:#fff3e7}.head5{fill:#f0f5e9}
+    .name{font:700 21px 'Segoe UI',Arial,sans-serif;fill:#173c4d}.field{font:15px 'Consolas','Courier New',monospace;fill:#274657}.key{font-weight:700;fill:#087e8b}.muted{fill:#78909c}.line{stroke:#55758a;stroke-width:2.4;fill:none}.rel{font:14px 'Segoe UI',Arial,sans-serif;fill:#385b6c}.pill{fill:#e7f2f5;rx:8}.pilltext{font:13px 'Segoe UI',Arial,sans-serif;fill:#386174}
+  </style>
+</defs>
+<rect width="1600" height="1080" fill="#f5f8fa"/>
+<text x="800" y="58" text-anchor="middle" class="title">DeltaX — Entity Relationship Diagram</text>
+<text x="800" y="88" text-anchor="middle" class="subtitle">Persistent data model · Supabase / PostgreSQL schema</text>
+<!-- relationship connectors behind entities -->
+<path class="line" d="M300 288 H360"/><text class="rel" x="330" y="271" text-anchor="middle">1 : 0..1</text>
+<path class="line" d="M300 338 H420 V540 H475"/><text class="rel" x="374" y="324" text-anchor="middle">1 : many</text>
+<path class="line" d="M820 540 H900"/><text class="rel" x="860" y="522" text-anchor="middle">1 : many</text>
+<path class="line" d="M300 390 H405 V970 H900"/><text class="rel" x="376" y="952" text-anchor="middle">1 : many</text>
+<path class="line" d="M820 640 H850 V958 H900"/><text class="rel" x="850" y="738" text-anchor="middle">0..1 : many</text>
+<path class="line" d="M820 680 H870 V1010 H900"/><text class="rel" x="856" y="902" text-anchor="middle">0..1 : many</text>
+<!-- Auth -->
+<rect class="card" x="60" y="215" width="240" height="220"/>
+<path class="head" d="M76 215 H284 Q300 215 300 231 V265 H60 V231 Q60 215 76 215Z"/>
+<text class="name" x="180" y="247" text-anchor="middle">AUTH_USERS</text>
+<text class="field" x="82" y="300"><tspan class="key">PK</tspan><tspan>  id : uuid</tspan></text>
+<text class="field muted" x="82" y="333">Supabase Auth table</text>
+<text class="field muted" x="82" y="365">External identity source</text>
+<!-- Profiles -->
+<rect class="card" x="360" y="150" width="390" height="275"/>
+<path class="head" d="M376 150 H734 Q750 150 750 166 V202 H360 V166 Q360 150 376 150Z"/>
+<text class="name" x="555" y="184" text-anchor="middle">PROFILES</text>
+<text class="field" x="385" y="238"><tspan class="key">PK, FK</tspan><tspan> id : uuid → auth.users.id</tspan></text>
+<text class="field" x="385" y="270">display_name : text</text><text class="field" x="385" y="302">avatar_url : text</text>
+<text class="field" x="385" y="334">role : text</text><text class="field" x="385" y="366">created_at : timestamptz</text><text class="field" x="385" y="398">updated_at : timestamptz</text>
+<!-- Projects -->
+<rect class="card" x="475" y="465" width="345" height="395"/>
+<path class="head2" d="M491 465 H804 Q820 465 820 481 V517 H475 V481 Q475 465 491 465Z"/>
+<text class="name" x="647" y="499" text-anchor="middle">ROBOT_PROJECTS</text>
+<text class="field" x="500" y="552"><tspan class="key">PK</tspan><tspan> id : uuid</tspan></text>
+<text class="field" x="500" y="583"><tspan class="key">FK</tspan><tspan> owner_id → auth.users.id</tspan></text>
+<text class="field" x="500" y="614">name : varchar(120)</text><text class="field" x="500" y="645">description : text</text>
+<text class="field" x="500" y="676">source_type : enum</text><text class="field" x="500" y="707">blockly_workspace : jsonb</text>
+<text class="field" x="500" y="738">dsl_source : text</text><text class="field" x="500" y="769">program_ir : jsonb</text>
+<text class="field" x="500" y="800">schema_version : integer</text><text class="field" x="500" y="831">current_revision : integer</text>
+<!-- Revisions -->
+<rect class="card" x="900" y="465" width="365" height="395"/>
+<path class="head3" d="M916 465 H1249 Q1265 465 1265 481 V517 H900 V481 Q900 465 916 465Z"/>
+<text class="name" x="1082" y="499" text-anchor="middle">PROJECT_REVISIONS</text>
+<text class="field" x="925" y="552"><tspan class="key">PK</tspan><tspan> id : uuid</tspan></text>
+<text class="field" x="925" y="583"><tspan class="key">FK</tspan><tspan> project_id → robot_projects.id</tspan></text>
+<text class="field" x="925" y="614"><tspan class="key">FK</tspan><tspan> created_by → auth.users.id</tspan></text>
+<text class="field" x="925" y="645">revision_number : integer</text><text class="field" x="925" y="676">name : varchar(120)</text>
+<text class="field" x="925" y="707">source_type : enum</text><text class="field" x="925" y="738">blockly_workspace : jsonb</text>
+<text class="field" x="925" y="769">dsl_source : text</text><text class="field" x="925" y="800">program_ir : jsonb</text>
+<text class="field" x="925" y="831">created_at : timestamptz</text>
+<!-- Runs -->
+<rect class="card" x="900" y="895" width="530" height="155"/>
+<path class="head4" d="M916 895 H1414 Q1430 895 1430 911 V947 H900 V911 Q900 895 916 895Z"/>
+<text class="name" x="1165" y="929" text-anchor="middle">ROBOT_RUNS</text>
+<text class="field" x="925" y="976"><tspan class="key">PK</tspan><tspan> id</tspan><tspan dx="15" class="key">FK</tspan><tspan> user_id → auth.users.id</tspan></text>
+<text class="field" x="925" y="1004"><tspan class="key">FK</tspan><tspan> project_id? → robot_projects.id</tspan><tspan dx="12" class="key">FK</tspan><tspan> revision_id? → project_revisions.id</tspan></text>
+<text class="field" x="925" y="1032">adapter_type : enum · status : enum · started_at · finished_at · error</text>
+<!-- legend/footer -->
+<rect class="pill" x="60" y="910" width="690" height="95"/>
+<text class="pilltext" x="82" y="941">PK = Primary Key · FK = Foreign Key · ? = nullable reference</text>
+<text class="pilltext" x="82" y="970">Pi connection / heartbeat data is runtime-only and is not persisted in these tables.</text>
+<text class="pilltext" x="82" y="993">Relationship labels show FK cardinality; optional references use 0..1.</text>
+</svg>
+

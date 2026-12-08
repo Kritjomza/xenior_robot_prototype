@@ -2385,8 +2385,18 @@ select, select option { background:var(--surface); color:var(--navy); color-sche
 .workspace-mode { display:flex; gap:3px; padding:3px; border:1px solid var(--line); border-radius:8px; background:var(--surface-blue); }
 .workspace-mode button { min-height:30px; padding:0 10px; border:0; border-radius:6px; background:transparent; color:var(--muted); font-size:11px; font-weight:600; white-space:nowrap; }
 .workspace-mode button[aria-pressed="true"] { background:var(--surface); color:var(--blue); box-shadow:0 1px 4px #1c2c501a; }
-.hardware-placeholder { display:flex; align-items:center; gap:10px; grid-column:1/-1; padding:12px 16px; border:1px solid var(--line); border-radius:8px; background:var(--surface-blue); color:var(--navy); }
-.hardware-placeholder strong { font-size:12px; }.hardware-placeholder span { color:var(--muted); font-size:12px; }
+.pi-monitor { margin-bottom: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-blue); color: var(--navy); }
+.pi-monitor header, .pi-monitor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pi-monitor header { justify-content: space-between; }
+.pi-monitor h2 { margin: 0; font-size: 16px; }
+.pi-monitor p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.pi-monitor-actions button { min-height: 40px; }
+.pi-monitor-actions button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pi-monitor dl { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 14px 0 0; }
+.pi-monitor dt { font-size: 12px; color: var(--muted); }
+.pi-monitor dd { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+.pi-monitor .pi-online { color: var(--success); }
+.pi-monitor .pi-monitor-error { margin-top: 12px; color: var(--danger); overflow-wrap: anywhere; }
 .is-hardware-preview { opacity:.6; pointer-events:none; }
 
 /* DeltaX operator finish: clear labels, consistent primary actions and restrained press feedback. */

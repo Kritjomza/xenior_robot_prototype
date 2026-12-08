@@ -34,6 +34,7 @@ from app.domain.safety import (
 )
 from app.domain.state import RobotState
 from app.services.executor import BusyError, Executor, RunNotFoundError
+from app.services.pi_monitor import PiMonitor, router as pi_router
 
 load_dotenv(find_dotenv())
 DEFAULT_ROBODK_STATION = (
@@ -69,13 +70,20 @@ def create_app(principal_verifier: PrincipalVerifier | None = None) -> FastAPI:
         runtime = Executor(MockRobotAdapter())
         await runtime.connect()
         app.state.executor = runtime
+        monitor = PiMonitor(
+            os.getenv("DELTA_PI_DEVICE_ID", "").strip() or "deltax-01",
+            os.getenv("DELTA_PI_DEVICE_TOKEN", "").strip(),
+        )
+        app.state.pi_monitor = monitor
         try:
             yield
         finally:
+            monitor.close()
             await runtime.close()
 
     app = FastAPI(title="Delta Robot Mock API", version="1.0.0", lifespan=lifespan)
     app.state.principal_verifier = principal_verifier or principal_verifier_from_environment()
+    app.include_router(pi_router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:

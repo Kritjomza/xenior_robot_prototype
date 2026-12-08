@@ -127,7 +127,7 @@ def principal_verifier_from_environment() -> PrincipalVerifier:
     return SupabaseJwtVerifier(supabase_url, audience=audience, jwt_secret=jwt_secret)
 
 
-def _bearer_token(value: str | None) -> str | None:
+def bearer_token(value: str | None) -> str | None:
     if value is None:
         return None
     scheme, separator, token = value.partition(" ")
@@ -142,7 +142,7 @@ def _bearer_token(value: str | None) -> str | None:
 
 
 async def require_principal(request: Request) -> Principal:
-    token = _bearer_token(request.headers.get("Authorization"))
+    token = bearer_token(request.headers.get("Authorization"))
     if token is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -161,7 +161,7 @@ async def require_principal(request: Request) -> Principal:
 
 
 async def require_websocket_principal(websocket: WebSocket) -> Principal:
-    token = _bearer_token(websocket.headers.get("Authorization"))
+    token = bearer_token(websocket.headers.get("Authorization"))
     if token is None:
         token = websocket.query_params.get("access_token")
     if not token or any(char.isspace() for char in token):

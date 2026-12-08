@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
+import { setAccessToken } from "./api";
 import { FakeSocket } from "./test/FakeSocket";
 import { initialState } from "./test/state";
 
@@ -19,7 +20,10 @@ beforeEach(() => {
   FakeSocket.instances = [];
   vi.stubGlobal("WebSocket", FakeSocket);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  setAccessToken(null);
+  vi.unstubAllGlobals();
+});
 
 function connect() {
   act(() => {
@@ -54,17 +58,27 @@ it("keeps labelled navigation and explicit simulator safety state available", ()
   expect(screen.getByText("Connecting")).toBeInTheDocument();
 });
 
-it("switches to a safe real robot preview without sending commands", async () => {
+it("keeps simulation safety and the Digital Twin independent of Pi monitoring", async () => {
   const request = vi.fn();
   vi.stubGlobal("fetch", request);
+  setAccessToken("test-browser-token");
   render(<App />);
+  connect();
   await userEvent.click(screen.getByRole("button", { name: "Real robot" }));
-  expect(screen.getByText("Hardware connection not configured")).toBeInTheDocument();
-  expect(screen.getByText("Hardware communication is not configured yet. No motion commands will be sent.")).toBeInTheDocument();
+  const monitor = screen.getByRole("region", { name: "Raspberry Pi monitor" });
+  expect(monitor).toHaveTextContent("Physical motion controls are unavailable.");
   expect(screen.queryByLabelText("Manual controls")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Run" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+  expect(screen.getByLabelText("Digital Twin Viewer")).toBeInTheDocument();
+  expect(FakeSocket.instances).toHaveLength(1);
+  await userEvent.click(within(monitor).getByRole("button", { name: "Connect" }));
+  expect(FakeSocket.instances).toHaveLength(2);
   expect(request).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole("button", { name: "Simulator" }));
+  expect(FakeSocket.instances[1].closed).toBe(true);
+  expect(FakeSocket.instances[0].closed).toBe(false);
+  expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
   expect(screen.getByLabelText("Manual controls")).toBeInTheDocument();
 });
 
